@@ -1,0 +1,2106 @@
+{
+  "info": {
+    "_postman_id": "f9492998-3255-525a-82a3-91540fe69662",
+    "name": "OpenData Best - Web Data API (MCP + x402)",
+    "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with $2 free trial credit at https://shop.opendata.best/pages/account/ai.\n- **Free catalog**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "17ad7e44-ce9d-5ca7-9af5-2e9709b471ae",
+      "name": "1. MCP with API key (ai.opendata.best/mcp)",
+      "description": "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, with $2 free trial credit from https://shop.opendata.best/pages/account/ai). The endpoint is stateless HTTP JSON-RPC 2.0 (MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid account; zero-row and failed calls are never charged. Start with small `maxResults` values.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "id": "c975c2b9-357c-5616-81cc-936b4896fb85",
+          "name": "initialize",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-06-18\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"postman\",\n      \"version\": \"1.0\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "MCP handshake: server info and capabilities."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "17ea00b0-8ba4-59e2-9665-981ff05fd3bd",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Lists the available tools."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7ff03733-1676-50e2-9cbd-33c2a4d77b68",
+          "name": "tools/call search_sources",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_sources\",\n    \"arguments\": {\n      \"query\": \"jobs\",\n      \"limit\": 10\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Free. Find sources by site or category word."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "017f4be7-410f-5d97-bbd3-27f3a9637444",
+          "name": "tools/call describe_source",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"describe_source\",\n    \"arguments\": {\n      \"site\": \"google-maps-scraper\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Free. Endpoints, input schema, example call, per-row price and max rows for one site."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "8db13157-348c-5646-8b12-182923d8aaf3",
+          "name": "tools/call run_extraction (11 verticals)",
+          "description": "Paid per delivered row. Each request runs one small job (maxResults 3) and stores its jobId for get_job_results.",
+          "item": [
+            {
+              "id": "65ef7131-1a39-5aa6-8e2a-07409309cc9b",
+              "name": "Local businesses: google-maps-scraper search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"google-maps-scraper\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"searchQuery\": \"coffee in Chicago\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Local businesses. Runs `google-maps-scraper` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "5679fbb5-f297-5ed1-90ca-3f7d085423ac",
+              "name": "Jobs: indeed-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"indeed-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"keyword\": \"pharmacist\",\n        \"location\": \"Phoenix, AZ\",\n        \"country\": \"us\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Jobs. Runs `indeed-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "78348e51-ddb3-524f-ac98-704fbe082f49",
+              "name": "eCommerce: amazon-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"amazon-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"keywords\": [\n          \"usb hub\"\n        ],\n        \"market\": \"US\",\n        \"scrapeDetails\": false,\n        \"enrichDetails\": false,\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "eCommerce. Runs `amazon-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ee6615f5-9edc-5fd7-b94f-f28304a4a02e",
+              "name": "Real estate: zillow-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"zillow-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"location\": \"Austin, TX\",\n        \"listingType\": \"sale\",\n        \"enrichDetails\": false,\n        \"expandUnits\": false,\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Real estate. Runs `zillow-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cea4ae69-4a3a-5f58-9168-af1094e3b9c5",
+              "name": "Travel: booking-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"booking-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"destination\": \"Singapore\",\n        \"currency\": \"USD\",\n        \"enrichDetails\": false,\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Travel. Runs `booking-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "92d89558-e3f6-5714-bde3-d700be940865",
+              "name": "Events & tickets: ticketmaster-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"ticketmaster-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"mode\": \"search\",\n        \"query\": \"concert\",\n        \"market\": \"us\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Events & tickets. Runs `ticketmaster-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "4ae5e9f6-5f0d-5bea-b337-91afc01ab1cd",
+              "name": "Reviews: yelp-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"yelp-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"searchType\": \"auto\",\n        \"findDesc\": \"pizza\",\n        \"findLoc\": \"New York, NY\",\n        \"market\": \"us\",\n        \"sortBy\": \"recommended\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Reviews. Runs `yelp-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "be0c6460-df02-5a75-8bc2-ec7dbd8e8652",
+              "name": "Social & community: reddit-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"reddit-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"subreddits\": [\n          \"forhire\"\n        ],\n        \"sort\": \"new\",\n        \"timeFilter\": \"week\",\n        \"includeComments\": false,\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Social & community. Runs `reddit-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "8db75723-5113-52a4-8c6d-19a636a07284",
+              "name": "Mobile apps: play-google-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"play-google-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"q\": \"flashlight\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Mobile apps. Runs `play-google-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "88f7aa5d-57e5-525a-aa3b-8c16c7dd934d",
+              "name": "B2B suppliers: thomasnet-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"thomasnet-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"query\": \"precision castings\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "B2B suppliers. Runs `thomasnet-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "1eb5f3e9-0957-5344-9849-5de74b7c1735",
+              "name": "Food delivery: wolt-com search",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json, text/event-stream"
+                  },
+                  {
+                    "key": "MCP-Protocol-Version",
+                    "value": "2025-06-18"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"run_extraction\",\n    \"arguments\": {\n      \"site\": \"wolt-com\",\n      \"endpoint\": \"search\",\n      \"arguments\": {\n        \"country\": \"FIN\",\n        \"city\": \"helsinki\",\n        \"maxResults\": 3\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{aiBaseUrl}}/mcp",
+                  "host": [
+                    "{{aiBaseUrl}}"
+                  ],
+                  "path": [
+                    "mcp"
+                  ]
+                },
+                "description": "Food delivery. Runs `wolt-com` `search` and returns rows synchronously."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().result).to.exist;",
+                      "});",
+                      "try {",
+                      "  const jobId = JSON.parse(pm.response.json().result.content[0].text).jobId;",
+                      "  if (jobId) { pm.environment.set('jobId', jobId); }",
+                      "} catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "537e5c15-d0ce-560b-95c8-58f3d5fb83a8",
+          "name": "tools/call get_job_results",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_job_results\",\n    \"arguments\": {\n      \"jobId\": \"{{jobId}}\",\n      \"offset\": 0\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Reads further rows of a job. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d6bcbaf7-1d53-580e-a02f-f856e6e1f6f7",
+          "name": "tools/call get_account_usage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_account_usage\",\n    \"arguments\": {}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Wallet balance, held amount and rows delivered in the last 24 hours."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "031db066-a028-5440-ac1b-a7ddf3f3102e",
+      "name": "2. Free catalog MCP, no account (ai.opendata.best/public/mcp)",
+      "description": "Browse the catalog without an account. Running jobs needs an API key (folder 1) or x402 (folder 3).",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "id": "2d3c4d8c-8003-54b7-a225-0a3db76d0403",
+          "name": "initialize (public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-06-18\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"postman\",\n      \"version\": \"1.0\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/public/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "public",
+                "mcp"
+              ]
+            },
+            "description": "MCP handshake on the free catalog endpoint.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK with a JSON-RPC result', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "c3169c2e-dc14-5e17-acc2-ea7fc06f3052",
+          "name": "tools/list (public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/public/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "public",
+                "mcp"
+              ]
+            },
+            "description": "Tool list.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK with a JSON-RPC result', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6866ff87-0e9c-5cb4-9995-8947f4659ef0",
+          "name": "search_sources (public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_sources\",\n    \"arguments\": {\n      \"query\": \"hotels\",\n      \"limit\": 5\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/public/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "public",
+                "mcp"
+              ]
+            },
+            "description": "Search the source catalog.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK with a JSON-RPC result', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fa226c49-31ed-51f4-9f86-c52d2a02a7a1",
+          "name": "describe_source (public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"describe_source\",\n    \"arguments\": {\n      \"site\": \"amazon-com\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/public/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "public",
+                "mcp"
+              ]
+            },
+            "description": "Inputs, example and price for one site.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK with a JSON-RPC result', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efb12d03-3257-5f34-9f4e-bfdc022b9ca5",
+      "name": "3. Keyless REST over x402 (x402.opendata.best)",
+      "description": "No account and no API key: each call is paid in USDC over the x402 protocol (Base, Polygon, Arbitrum, Monad, World Chain, Solana). Sent without payment, a request returns HTTP 402 with the price quote in the `PAYMENT-REQUIRED` header and the JSON body, and nothing is charged. Postman cannot sign payments; to complete a paid call use an x402 client (for example the `x402` Python SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`. API keys are not accepted on these REST routes.",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "id": "ba962874-a29e-582c-8cdf-802cddcac04c",
+          "name": "Local businesses: POST /s/google-maps-scraper/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchQuery\": \"coffee in Chicago\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/google-maps-scraper/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "google-maps-scraper",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Local businesses. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "64a50f42-09e3-5e30-b938-1b20fc98dea8",
+          "name": "Jobs: POST /s/indeed-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyword\": \"pharmacist\",\n  \"location\": \"Phoenix, AZ\",\n  \"country\": \"us\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/indeed-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "indeed-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Jobs. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6c701bc0-2a65-55d7-be3b-e615b2115ac6",
+          "name": "eCommerce: POST /s/amazon-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keywords\": [\n    \"usb hub\"\n  ],\n  \"market\": \"US\",\n  \"scrapeDetails\": false,\n  \"enrichDetails\": false,\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/amazon-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "amazon-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "eCommerce. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f0977a6f-b8ee-59f0-ad45-2d2fc8b6a04c",
+          "name": "Real estate: POST /s/zillow-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Austin, TX\",\n  \"listingType\": \"sale\",\n  \"enrichDetails\": false,\n  \"expandUnits\": false,\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/zillow-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "zillow-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Real estate. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "1a02eb46-c20c-5814-a6ba-dfb6dd68e1a5",
+          "name": "Travel: POST /s/booking-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"Singapore\",\n  \"currency\": \"USD\",\n  \"enrichDetails\": false,\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/booking-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "booking-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Travel. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "1172cc0e-3241-5b90-bded-69daf4004c31",
+          "name": "Events & tickets: POST /s/ticketmaster-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"search\",\n  \"query\": \"concert\",\n  \"market\": \"us\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/ticketmaster-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ticketmaster-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Events & tickets. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "104bf0eb-28a5-5bf3-9a53-b8f8f6a90239",
+          "name": "Reviews: POST /s/yelp-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchType\": \"auto\",\n  \"findDesc\": \"pizza\",\n  \"findLoc\": \"New York, NY\",\n  \"market\": \"us\",\n  \"sortBy\": \"recommended\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/yelp-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "yelp-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Reviews. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "2784898b-ac38-598b-9284-f08895f55385",
+          "name": "Social & community: POST /s/reddit-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subreddits\": [\n    \"forhire\"\n  ],\n  \"sort\": \"new\",\n  \"timeFilter\": \"week\",\n  \"includeComments\": false,\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/reddit-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "reddit-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Social & community. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "1ef3ab0a-8a6a-5284-bc8f-7f0e096f300c",
+          "name": "Mobile apps: POST /s/play-google-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"flashlight\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/play-google-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "play-google-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Mobile apps. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "250eeaf5-169e-5f58-93e4-fdcd5e845305",
+          "name": "B2B suppliers: POST /s/thomasnet-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"precision castings\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/thomasnet-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "thomasnet-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "B2B suppliers. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "3de4d296-2c1d-5b9d-be09-6644d5b1a205",
+          "name": "Food delivery: POST /s/wolt-com/v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"country\": \"FIN\",\n  \"city\": \"helsinki\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/wolt-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "wolt-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Food delivery. Returns the x402 quote when unpaid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.headers.has('PAYMENT-REQUIRED')).to.be.true;",
+                  "  const q = pm.response.json();",
+                  "  pm.expect(q.x402Version).to.eql(2);",
+                  "  pm.expect(q.accepts.length).to.be.above(0);",
+                  "  pm.expect(q.charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "20b89cde-0ab0-5013-93e6-120fb1a9d57a",
+          "name": "Health: google-maps-scraper",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/google-maps-scraper/v1/health",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "google-maps-scraper",
+                "v1",
+                "health"
+              ]
+            },
+            "description": "Free readiness check (never 402).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('reports status', function () { pm.expect(pm.response.json()).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c1debdc8-0b85-56c0-8757-41ecfc562b63",
+      "name": "4. Discovery documents",
+      "description": "Machine-readable discovery files for agents and directories.",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "id": "d53f22f5-42be-57f3-811d-b997cb3d7b9c",
+          "name": "OpenAPI (ai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{aiBaseUrl}}/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "openapi.json"
+              ]
+            },
+            "description": "OpenAPI 3.1 with BearerAuth for /mcp.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('declares BearerAuth', function () { pm.expect(pm.response.json().components.securitySchemes.BearerAuth).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "c9be68fc-d0ca-5f97-8615-b3491873aea3",
+          "name": "OpenAPI (x402)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{x402BaseUrl}}/openapi.json",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "openapi.json"
+              ]
+            },
+            "description": "OpenAPI 3.1 for the keyless x402 REST routes.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('lists paths', function () { pm.expect(Object.keys(pm.response.json().paths).length).to.be.above(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "56c546ee-32fe-5e2e-b08c-491af1c21153",
+          "name": "A2A agent card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{aiBaseUrl}}/.well-known/agent-card.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "agent-card.json"
+              ]
+            },
+            "description": "A2A v1.0 agent card.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('has a name', function () { pm.expect(pm.response.json().name).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "8db5fb23-658c-5a65-bcde-995ecb6133ca",
+          "name": "MCP server card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{aiBaseUrl}}/.well-known/mcp/server-card.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "mcp",
+                "server-card.json"
+              ]
+            },
+            "description": "MCP server card.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('is JSON', function () { pm.expect(pm.response.json()).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ffdae555-33d4-53bc-8c93-541c737331a5",
+          "name": "x402 resource list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{x402BaseUrl}}/.well-known/x402",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "x402"
+              ]
+            },
+            "description": "All paid x402 resources.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('lists resources', function () { pm.expect(pm.response.json().resources.length).to.be.above(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "925435a0-10a7-51d6-896e-8dd21665d260",
+          "name": "llms.txt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{aiBaseUrl}}/llms.txt",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "llms.txt"
+              ]
+            },
+            "description": "LLM-friendly summary.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('mentions OpenData', function () { pm.expect(pm.response.text()).to.include('OpenData'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    }
+  ]
+}
