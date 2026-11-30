@@ -121,7 +121,7 @@ def build() -> tuple[dict, dict]:
         "name": "1. MCP with API key (ai.opendata.best/mcp)",
         "description": (
             "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, "
-            "with $2 free trial credit from https://shop.opendata.best/pages/account/ai). The endpoint is stateless HTTP JSON-RPC 2.0 "
+            "with US$1 free trial credit from https://shop.opendata.best/pages/account/ai). The endpoint is stateless HTTP JSON-RPC 2.0 "
             "(MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid "
             "account; zero-row and failed calls are never charged. Start with small `maxResults` values."
         ),
@@ -211,7 +211,7 @@ def build() -> tuple[dict, dict]:
             "description": (
                 "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, "
                 "events, reviews, social, apps, B2B suppliers and food delivery.\n\n"
-                "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with $2 free "
+                "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with US$1 free "
                 "trial credit at https://shop.opendata.best/pages/account/ai.\n"
                 "- **Free catalog**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n"
                 "- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\n"
