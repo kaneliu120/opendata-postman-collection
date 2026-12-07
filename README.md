@@ -16,7 +16,7 @@ There are three ways in, and the collection has a folder for each:
 
 Folder 4 holds the discovery documents: OpenAPI, A2A agent card, MCP server card, `/.well-known/x402` and `llms.txt`.
 
-Zero-row and failed calls are never charged.
+Zero-row results, input errors, source errors and timeouts are never charged. If a job stops partway, you pay only for the rows already delivered.
 
 ## Import
 
