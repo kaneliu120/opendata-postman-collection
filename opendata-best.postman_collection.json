@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "f9492998-3255-525a-82a3-91540fe69662",
     "name": "OpenData Best - Web Data API (MCP + x402)",
-    "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with US$1 free trial credit at https://shop.opendata.best/pages/account/ai.\n- **Free catalog**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.",
+    "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with US$1 free trial credit at https://shop.opendata.best/pages/account/ai.\n- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1011,7 +1011,7 @@
     },
     {
       "id": "031db066-a028-5440-ac1b-a7ddf3f3102e",
-      "name": "2. Free catalog MCP, no account (ai.opendata.best/public/mcp)",
+      "name": "2. AI free trial, no account (ai.opendata.best/public/mcp)",
       "description": "Browse the catalog without an account. Running jobs needs an API key (folder 1) or x402 (folder 3).",
       "auth": {
         "type": "noauth"
@@ -1055,7 +1055,7 @@
                 "mcp"
               ]
             },
-            "description": "MCP handshake on the free catalog endpoint.",
+            "description": "MCP handshake on the AI free trial endpoint.",
             "auth": {
               "type": "noauth"
             }

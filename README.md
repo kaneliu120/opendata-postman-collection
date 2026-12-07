@@ -11,7 +11,7 @@ There are three ways in, and the collection has a folder for each:
 | Folder | Endpoint | Auth | Billing |
 | --- | --- | --- | --- |
 | 1. MCP with API key | `POST https://ai.opendata.best/mcp` | `Authorization: Bearer odk_...` | Per delivered row from your prepaid account |
-| 2. Free catalog MCP | `POST https://ai.opendata.best/public/mcp` | None | Free (catalog only, no jobs) |
+| 2. AI free trial | `POST https://ai.opendata.best/public/mcp` | None | Free: browse every source, and small trial runs on a few (at most 5 rows per call, 10 rows a day) |
 | 3. Keyless REST over x402 | `POST https://x402.opendata.best/s/<site>/v1/<endpoint>` | None | Per call in USDC over [x402](https://x402.org) |
 
 Folder 4 holds the discovery documents: OpenAPI, A2A agent card, MCP server card, `/.well-known/x402` and `llms.txt`.

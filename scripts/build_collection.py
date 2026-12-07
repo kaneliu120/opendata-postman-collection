@@ -156,11 +156,11 @@ def build() -> tuple[dict, dict]:
     }
     public_folder = {
         "id": _id("folder public mcp"),
-        "name": "2. Free catalog MCP, no account (ai.opendata.best/public/mcp)",
+        "name": "2. AI free trial, no account (ai.opendata.best/public/mcp)",
         "description": "Browse the catalog without an account. Running jobs needs an API key (folder 1) or x402 (folder 3).",
         "auth": {"type": "noauth"},
         "item": [
-            rpc_item("initialize (public)", "aiBaseUrl", "/public/mcp", "initialize", INIT, desc="MCP handshake on the free catalog endpoint.", tests=JSON_OK, auth=False),
+            rpc_item("initialize (public)", "aiBaseUrl", "/public/mcp", "initialize", INIT, desc="MCP handshake on the AI free trial endpoint.", tests=JSON_OK, auth=False),
             rpc_item("tools/list (public)", "aiBaseUrl", "/public/mcp", "tools/list", {}, desc="Tool list.", tests=JSON_OK, auth=False),
             rpc_item("search_sources (public)", "aiBaseUrl", "/public/mcp", "tools/call",
                      {"name": "search_sources", "arguments": {"query": "hotels", "limit": 5}}, desc="Search the source catalog.", tests=JSON_OK, auth=False),
@@ -213,7 +213,7 @@ def build() -> tuple[dict, dict]:
                 "events, reviews, social, apps, B2B suppliers and food delivery.\n\n"
                 "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with US$1 free "
                 "trial credit at https://shop.opendata.best/pages/account/ai.\n"
-                "- **Free catalog**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n"
+                "- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n"
                 "- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\n"
                 "Priced per delivered row; zero-row and failed calls are never charged."
             ),
