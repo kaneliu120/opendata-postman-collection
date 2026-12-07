@@ -2,7 +2,7 @@
 """Run every request in the collection against the live API and check the expected status.
 
 Without OPENDATA_API_KEY the API-key folder must answer 401 with a Bearer challenge;
-with it, those requests must answer 200 (this spends a few cents of trial credit).
+with it, those requests must answer 200 (this spends a few cents of your OpenData balance).
 Usage: python3 scripts/smoke_check.py
 """
 from __future__ import annotations

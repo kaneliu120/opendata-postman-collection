@@ -121,7 +121,8 @@ def build() -> tuple[dict, dict]:
         "name": "1. MCP with API key (ai.opendata.best/mcp)",
         "description": (
             "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, "
-            "with US$1 free trial credit from https://shop.opendata.best/pages/account/ai). The endpoint is stateless HTTP JSON-RPC 2.0 "
+            "from https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at "
+            "https://shop.opendata.best/pages/account/balance). The endpoint is stateless HTTP JSON-RPC 2.0 "
             "(MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid "
             "account; zero-row and failed calls are never charged. Start with small `maxResults` values."
         ),
@@ -151,7 +152,7 @@ def build() -> tuple[dict, dict]:
                      desc="Reads further rows of a job. Only rows never delivered before are billed.", tests=NEEDS_KEY, auth=True),
             rpc_item("tools/call get_account_usage", "aiBaseUrl", "/mcp", "tools/call",
                      {"name": "get_account_usage", "arguments": {}},
-                     desc="Wallet balance, held amount and rows delivered in the last 24 hours.", tests=NEEDS_KEY, auth=True),
+                     desc="OpenData balance, held amount and rows delivered in the last 24 hours.", tests=NEEDS_KEY, auth=True),
         ],
     }
     public_folder = {
@@ -211,8 +212,9 @@ def build() -> tuple[dict, dict]:
             "description": (
                 "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, "
                 "events, reviews, social, apps, B2B suppliers and food delivery.\n\n"
-                "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key with US$1 free "
-                "trial credit at https://shop.opendata.best/pages/account/ai.\n"
+                "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key at "
+                "https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at "
+                "https://shop.opendata.best/pages/account/balance.\n"
                 "- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n"
                 "- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\n"
                 "Priced per delivered row; zero-row and failed calls are never charged."

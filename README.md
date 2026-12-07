@@ -24,7 +24,7 @@ Zero-row results, input errors, source errors and timeouts are never charged. If
    - `https://raw.githubusercontent.com/kaneliu120/opendata-postman-collection/main/opendata-best.postman_collection.json`
    - `https://raw.githubusercontent.com/kaneliu120/opendata-postman-collection/main/opendata-best.postman_environment.json`
 2. Select the **OpenData Best** environment.
-3. Get an API key with US$1 free trial credit at <https://shop.opendata.best/pages/account/ai> and paste it into the `opendataApiKey` environment variable (type: secret).
+3. Get an API key at <https://shop.opendata.best/pages/account/ai> (new accounts can claim a US$1 free credit once at <https://shop.opendata.best/pages/account/balance>) and paste it into the `opendataApiKey` environment variable (type: secret).
 
 You can also download the two JSON files and import them as files.
 
