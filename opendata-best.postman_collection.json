@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "f9492998-3255-525a-82a3-91540fe69662",
-    "name": "OpenData Best - Web Data API (MCP + x402)",
+    "name": "OpenData Shop - Web Data API (MCP + x402)",
     "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key at https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance.\n- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
