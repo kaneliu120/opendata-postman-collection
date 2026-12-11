@@ -27,11 +27,21 @@ VERTICALS = [
     ("Food delivery", "wolt-com", "search", {"country": "FIN", "city": "helsinki", "maxResults": 3}),
 ]
 
+# Tags requests from this collection as the Postman channel in OpenData's own source report.
+# Safe to delete; requests work the same without it.
+SRC_HEADER = {"key": "x-opendata-src", "value": "postman", "description": "Tells OpenData this request came from the Postman collection. Optional."}
+
 MCP_HEADERS = [
     {"key": "Content-Type", "value": "application/json"},
     {"key": "Accept", "value": "application/json, text/event-stream"},
     {"key": "MCP-Protocol-Version", "value": "2025-06-18"},
+    SRC_HEADER,
 ]
+
+# Shop links carry utm tags so sign-ups from the collection show up as Postman traffic.
+SHOP_UTM = "?utm_source=postman&utm_medium=collection"
+SHOP_KEY_URL = "https://shop.opendata.best/pages/account/ai" + SHOP_UTM
+SHOP_BALANCE_URL = "https://shop.opendata.best/pages/account/balance" + SHOP_UTM
 
 
 def _id(name: str) -> str:
@@ -66,7 +76,7 @@ def rest_item(name: str, slug: str, ep: str, body: dict, *, desc: str) -> dict:
         "name": name,
         "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [{"key": "Content-Type", "value": "application/json"}, SRC_HEADER],
             "body": {"mode": "raw", "raw": json.dumps(body, indent=2), "options": {"raw": {"language": "json"}}},
             "url": _url("x402BaseUrl", f"/s/{slug}/v1/{ep}"),
             "description": desc,
@@ -88,7 +98,7 @@ def get_item(name: str, base_var: str, path: str, desc: str, check: str) -> dict
     return {
         "id": _id("get " + name),
         "name": name,
-        "request": {"method": "GET", "header": [], "url": _url(base_var, path), "description": desc, "auth": {"type": "noauth"}},
+        "request": {"method": "GET", "header": [SRC_HEADER], "url": _url(base_var, path), "description": desc, "auth": {"type": "noauth"}},
         "event": _test(["pm.test('200 OK', function () { pm.response.to.have.status(200); });", check]),
     }
 
@@ -101,7 +111,7 @@ JSON_OK = [
 ]
 NEEDS_KEY = [
     "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-    "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+    "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from " + SHOP_KEY_URL + "'); }",
     "  pm.response.to.have.status(200);",
     "  pm.expect(pm.response.json().result).to.exist;",
     "});",
@@ -121,8 +131,8 @@ def build() -> tuple[dict, dict]:
         "name": "1. MCP with API key (ai.opendata.best/mcp)",
         "description": (
             "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, "
-            "from https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at "
-            "https://shop.opendata.best/pages/account/balance). The endpoint is stateless HTTP JSON-RPC 2.0 "
+            f"from {SHOP_KEY_URL}; new accounts can claim a US$1 free credit once at "
+            f"{SHOP_BALANCE_URL}). The endpoint is stateless HTTP JSON-RPC 2.0 "
             "(MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid "
             "account; zero-row and failed calls are never charged. Start with small `maxResults` values."
         ),
@@ -208,16 +218,26 @@ def build() -> tuple[dict, dict]:
     collection = {
         "info": {
             "_postman_id": _id("collection"),
-            "name": "OpenData Best - Web Data API (MCP + x402)",
+            "name": "OpenData Shop - Web Data API (MCP + x402)",
             "description": (
                 "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, "
                 "events, reviews, social, apps, B2B suppliers and food delivery.\n\n"
                 "- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key at "
-                "https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at "
-                "https://shop.opendata.best/pages/account/balance.\n"
+                f"{SHOP_KEY_URL}; new accounts can claim a US$1 free credit once at "
+                f"{SHOP_BALANCE_URL}.\n"
                 "- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n"
                 "- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\n"
-                "Priced per delivered row; zero-row and failed calls are never charged."
+                "Priced per delivered row; zero-row and failed calls are never charged.\n\n"
+                "## Quick start (5 minutes)\n\n"
+                "1. Select the **OpenData Shop** environment (or keep the collection variables).\n"
+                "2. No account yet: in folder 2 send **search_sources (public)** with a site or category word such as `maps`, `jobs` "
+                "or `hotels`, then **describe_source (public)** with a site slug to see its inputs, example call and price per row.\n"
+                f"3. Get an API key at {SHOP_KEY_URL} (new accounts can claim a US$1 free credit once) and paste it into "
+                "`opendataApiKey`.\n"
+                "4. In folder 1 open **tools/call run_extraction**, pick a vertical and send it. Each request asks for 3 rows. "
+                "Then send **get_account_usage** to see what it cost.\n\n"
+                "Every request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; "
+                "nothing else changes."
             ),
             "schema": SCHEMA,
         },
@@ -229,7 +249,7 @@ def build() -> tuple[dict, dict]:
     }
     environment = {
         "id": _id("environment"),
-        "name": "OpenData Best",
+        "name": "OpenData Shop",
         "values": [
             {"key": "aiBaseUrl", "value": "https://ai.opendata.best", "type": "default", "enabled": True},
             {"key": "x402BaseUrl", "value": "https://x402.opendata.best", "type": "default", "enabled": True},

@@ -2,14 +2,14 @@
   "info": {
     "_postman_id": "f9492998-3255-525a-82a3-91540fe69662",
     "name": "OpenData Shop - Web Data API (MCP + x402)",
-    "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key at https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance.\n- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.",
+    "description": "Real-time structured public web data for AI agents and apps: local businesses, jobs, products, property, travel, events, reviews, social, apps, B2B suppliers and food delivery.\n\n- **With an API key**: `POST {{aiBaseUrl}}/mcp` (JSON-RPC 2.0, `Authorization: Bearer odk_...`). Get a key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection.\n- **AI free trial**: `POST {{aiBaseUrl}}/public/mcp`, no account.\n- **Without an account**: `POST {{x402BaseUrl}}/s/<site>/v1/<endpoint>`, paid per call over x402.\n\nPriced per delivered row; zero-row and failed calls are never charged.\n\n## Quick start (5 minutes)\n\n1. Select the **OpenData Shop** environment (or keep the collection variables).\n2. No account yet: in folder 2 send **search_sources (public)** with a site or category word such as `maps`, `jobs` or `hotels`, then **describe_source (public)** with a site slug to see its inputs, example call and price per row.\n3. Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey`.\n4. In folder 1 open **tools/call run_extraction**, pick a vertical and send it. Each request asks for 3 rows. Then send **get_account_usage** to see what it cost.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "id": "17ad7e44-ce9d-5ca7-9af5-2e9709b471ae",
       "name": "1. MCP with API key (ai.opendata.best/mcp)",
-      "description": "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, from https://shop.opendata.best/pages/account/ai; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance). The endpoint is stateless HTTP JSON-RPC 2.0 (MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid account; zero-row and failed calls are never charged. Start with small `maxResults` values.",
+      "description": "Account-billed access. Every request sends `Authorization: Bearer {{opendataApiKey}}` (an OpenData API key, `odk_...`, from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection). The endpoint is stateless HTTP JSON-RPC 2.0 (MCP Streamable HTTP), so each request works on its own. Rows are billed per delivered row from the key's prepaid account; zero-row and failed calls are never charged. Start with small `maxResults` values.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -38,6 +38,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -67,7 +72,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -93,6 +98,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -122,7 +132,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -148,6 +158,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -177,7 +192,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -203,6 +218,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -232,7 +252,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -263,6 +283,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -292,7 +317,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -322,6 +347,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -351,7 +381,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -381,6 +411,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -410,7 +445,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -440,6 +475,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -469,7 +509,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -499,6 +539,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -528,7 +573,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -558,6 +603,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -587,7 +637,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -617,6 +667,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -646,7 +701,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -676,6 +731,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -705,7 +765,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -735,6 +795,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -764,7 +829,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -794,6 +859,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -823,7 +893,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -853,6 +923,11 @@
                   {
                     "key": "MCP-Protocol-Version",
                     "value": "2025-06-18"
+                  },
+                  {
+                    "key": "x-opendata-src",
+                    "value": "postman",
+                    "description": "Tells OpenData this request came from the Postman collection. Optional."
                   }
                 ],
                 "body": {
@@ -882,7 +957,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                      "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                       "  pm.response.to.have.status(200);",
                       "  pm.expect(pm.response.json().result).to.exist;",
                       "});",
@@ -914,6 +989,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -943,7 +1023,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -969,6 +1049,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -998,7 +1083,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
-                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai'); }",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().result).to.exist;",
                   "});"
@@ -1034,6 +1119,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1092,6 +1182,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1150,6 +1245,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1208,6 +1308,11 @@
               {
                 "key": "MCP-Protocol-Version",
                 "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1268,6 +1373,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1321,6 +1431,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1374,6 +1489,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1427,6 +1547,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1480,6 +1605,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1533,6 +1663,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1586,6 +1721,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1639,6 +1779,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1692,6 +1837,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1745,6 +1895,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1798,6 +1953,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
               }
             ],
             "body": {
@@ -1847,7 +2007,13 @@
           "name": "Health: google-maps-scraper",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{x402BaseUrl}}/s/google-maps-scraper/v1/health",
               "host": [
@@ -1893,7 +2059,13 @@
           "name": "OpenAPI (ai)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{aiBaseUrl}}/openapi.json",
               "host": [
@@ -1926,7 +2098,13 @@
           "name": "OpenAPI (x402)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{x402BaseUrl}}/openapi.json",
               "host": [
@@ -1959,7 +2137,13 @@
           "name": "A2A agent card",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{aiBaseUrl}}/.well-known/agent-card.json",
               "host": [
@@ -1993,7 +2177,13 @@
           "name": "MCP server card",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{aiBaseUrl}}/.well-known/mcp/server-card.json",
               "host": [
@@ -2028,7 +2218,13 @@
           "name": "x402 resource list",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{x402BaseUrl}}/.well-known/x402",
               "host": [
@@ -2062,7 +2258,13 @@
           "name": "llms.txt",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
             "url": {
               "raw": "{{aiBaseUrl}}/llms.txt",
               "host": [
