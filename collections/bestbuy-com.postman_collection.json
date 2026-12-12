@@ -1,0 +1,746 @@
+{
+  "info": {
+    "_postman_id": "617b4b53-d9dc-58c6-b079-9e9e8e19306c",
+    "name": "Best Buy Products Prices and Reviews API",
+    "description": "Best Buy US and Canada products by search or SKU with prices, discounts, ratings and specs, plus reviews, Q&A, pickup availability and store locations.\n\nSource site: https://www.bestbuy.com/\n\n## Endpoints\n\n- `search`: Search products by keyword\n- `products`: Products by SKU or link\n- `stores`: Store locations\n\n## Ways to call it\n\n- **Free preview**: `GET {{aiBaseUrl}}/s/bestbuy-com/v1/<endpoint>/preview`, no key.\n- **OpenData API key**: REST `POST {{aiBaseUrl}}/s/bestbuy-com/v1/<endpoint>` or MCP `{{aiBaseUrl}}/s/bestbuy-com/mcp`, US$0.005 per delivered row.\n- **No account (x402)**: `POST {{x402BaseUrl}}/s/bestbuy-com/v1/<endpoint>`, paid per call in USDC, US$0.003 per row.\n\n## Also listed on\n\n- Agensi OpenAPI: https://agensi.opendata.best/s/bestbuy-com/openapi.json\n\n## Quick start\n\n1. Send a request in folder 1. It is free and shows real rows.\n2. Get an OpenData API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey` (collection variable or the **OpenData Shop** environment).\n3. Send a request in folder 2. Each example asks for a few rows only.\n\nBilling is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.\n\nAll sources: https://github.com/kaneliu120/opendata-postman-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "61848e6d-de0a-5070-9d6e-06566c9adf17",
+      "name": "1. Free: preview and spec (no key)",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Look at real sample rows and the full input schema before you pay for anything.",
+      "item": [
+        {
+          "id": "e164f049-17b6-5bc8-8061-b88525d975c6",
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "openapi.json"
+              ]
+            },
+            "description": "Every input of every endpoint, with types and descriptions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "49e3e19f-6c05-5f0a-b6f7-66f57657f2e4",
+      "name": "2. With an OpenData API key: REST",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "Billed per delivered row from your OpenData balance (US$0.005 per row). Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection. Zero-row, failed and timed-out calls are never charged.",
+      "item": [
+        {
+          "id": "9020d5bc-2c04-5e13-98cf-03a5627a993e",
+          "name": "POST /v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchQueries\": [\n    \"4k tv\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/v1/search",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Best Buy products for each search term, in Best Buy's order, in the US or Canada. US searches can keep one brand or condition.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "26aea3ea-b3c1-5e32-84fa-06db931bdfb3",
+          "name": "POST /v1/products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productUrls\": [\n    \"6397846\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/v1/products",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "One detailed row per Best Buy SKU or product link; switches add review, question and availability rows.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a75791d7-3bfb-56f8-83c2-5a9b2b763afa",
+          "name": "POST /v1/stores",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storeLocations\": [\n    \"10001\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/v1/stores",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "stores"
+              ]
+            },
+            "description": "Best Buy US stores near each ZIP code or point (nearest 10), or by store number, with address, phone and opening hours.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "df72d14c-d274-5cf9-b169-d65b01782048",
+          "name": "GET job results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/v1/jobs/{{jobId}}/results",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "jobs",
+                "{{jobId}}",
+                "results"
+              ]
+            },
+            "description": "Rows of a job that answered 202. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "70e433fa-30c1-577c-b228-7a2f73d7e41d",
+      "name": "3. With an OpenData API key: MCP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "The same source as an MCP server at `{{aiBaseUrl}}/s/bestbuy-com/mcp` (stateless JSON-RPC 2.0) for Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2.",
+      "item": [
+        {
+          "id": "ce5c23c7-8a75-5a35-b4dc-45aa1a019091",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "mcp"
+              ]
+            },
+            "description": "The tools of this source, one per endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6743df36-51c7-5ce6-a4d3-331f3a025380",
+          "name": "tools/call bestbuy_com__search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"bestbuy_com__search\",\n    \"arguments\": {\n      \"searchQueries\": [\n        \"4k tv\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "mcp"
+              ]
+            },
+            "description": "Search products by keyword"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "424946db-9a70-5829-98a4-333e33feb806",
+          "name": "tools/call bestbuy_com__products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"bestbuy_com__products\",\n    \"arguments\": {\n      \"productUrls\": [\n        \"6397846\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "mcp"
+              ]
+            },
+            "description": "Products by SKU or link"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "8e3dcefd-e131-5172-8146-e862c0aaa788",
+          "name": "tools/call bestbuy_com__stores",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"bestbuy_com__stores\",\n    \"arguments\": {\n      \"storeLocations\": [\n        \"10001\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/bestbuy-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "mcp"
+              ]
+            },
+            "description": "Store locations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e374ba27-72f2-52bf-b2f1-2a465a79c2ed",
+      "name": "4. No account: pay per call over x402",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "No account and no key: each call is paid in USDC over x402 (US$0.003 per row). Postman cannot sign payments; to finish a paid call use an x402 client (for example the `x402` Python SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`.",
+      "item": [
+        {
+          "id": "90ae8c6a-d44d-5f8a-9ffb-d6aabe3a0052",
+          "name": "POST /v1/search (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchQueries\": [\n    \"4k tv\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/bestbuy-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "9d3512b2-2258-540c-af7c-adb6ddaddae0",
+          "name": "POST /v1/products (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productUrls\": [\n    \"6397846\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/bestbuy-com/v1/products",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "48b09293-adce-546b-8860-bba7e813ca83",
+          "name": "POST /v1/stores (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storeLocations\": [\n    \"10001\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/bestbuy-com/v1/stores",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "bestbuy-com",
+                "v1",
+                "stores"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    },
+    {
+      "key": "opendataApiKey",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ]
+}

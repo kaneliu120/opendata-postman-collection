@@ -1,0 +1,760 @@
+{
+  "info": {
+    "_postman_id": "f360731a-521d-57a2-b7be-766adbf3f1c7",
+    "name": "DraftKings Odds and Player Props Data API",
+    "description": "Public data only; not a gambling operator; no wagering; not betting advice. 21+. Data source: DraftKings. Sportsbook odds and player props, one row per entity.\n\nSource site: https://www.draftkings.com\n\n## Endpoints\n\n- `odds`: Odds, events or leagues from one sportsbook\n- `props`: Player props from one source\n\n## Ways to call it\n\n- **Free preview**: `GET {{aiBaseUrl}}/s/draftkings-com/v1/<endpoint>/preview`, no key.\n- **OpenData API key**: REST `POST {{aiBaseUrl}}/s/draftkings-com/v1/<endpoint>` or MCP `{{aiBaseUrl}}/s/draftkings-com/mcp`, US$0.001 to US$0.002 per delivered row.\n- **No account (x402)**: `POST {{x402BaseUrl}}/s/draftkings-com/v1/<endpoint>`, paid per call in USDC, US$0.001 per row.\n\n## Also listed on\n\n- RapidAPI: https://rapidapi.com/opendata-best-sportsbook-odds-data/api/draftkings-odds-and-player-props-data-api\n- APIHub gateway OpenAPI: https://ah-draftkings-com.opendata.best/s/draftkings-com/openapi.json\n- Agensi OpenAPI: https://agensi.opendata.best/s/draftkings-com/openapi.json\n\n## Quick start\n\n1. Send a request in folder 1. It is free and shows real rows.\n2. Get an OpenData API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey` (collection variable or the **OpenData Shop** environment).\n3. Send a request in folder 2. Each example asks for a few rows only.\n\nBilling is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.\n\nAll sources: https://github.com/kaneliu120/opendata-postman-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "022e781e-e1ef-54bb-8250-b4968db2b3d9",
+      "name": "1. Free: preview and spec (no key)",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Look at real sample rows and the full input schema before you pay for anything.",
+      "item": [
+        {
+          "id": "45b1af3f-081f-5c91-93d9-0d514c81a806",
+          "name": "Preview sample rows: odds",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/v1/odds/preview",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "odds",
+                "preview"
+              ]
+            },
+            "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "e8d8fb30-d052-5960-a2d7-19968ff3a58c",
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "openapi.json"
+              ]
+            },
+            "description": "Every input of every endpoint, with types and descriptions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8a0d584e-0c82-57bd-9634-29e75ef2444d",
+      "name": "2. With an OpenData API key: REST",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "Billed per delivered row from your OpenData balance (US$0.001 to US$0.002 per row). Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection. Zero-row, failed and timed-out calls are never charged.",
+      "item": [
+        {
+          "id": "187e37fb-b658-5bfc-99c9-456bb567071d",
+          "name": "POST /v1/odds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"sport\": \"basketball\",\n      \"leagues\": [\n        \"42648\"\n      ]\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/v1/odds",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "odds"
+              ]
+            },
+            "description": "Public data only; not a gambling operator; no wagering; not betting advice. 21+. Sportsbook odds (moneyline, spread, totals and more), upcoming events and league catalogs from one source (DraftKings), in the same row shape as the multi-source API. DraftKings reads odds and events by its own league IDs only (NBA 42648, NFL 88808); a query with just a sport is refused. List the IDs with mode=catalog and the sport (leagueId of each row), then pass them in leagues. Public data only, for informational and research purposes. Not a gambling operator; no wagering. Not betting advice. 21+. Odds data belongs to the respective bookmakers; we are not affiliated.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "b729417b-dd0d-500b-8af7-d5e945e1c8c8",
+          "name": "POST /v1/props",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"league\": \"NBA\"\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/v1/props",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "props"
+              ]
+            },
+            "description": "Public data only; not a gambling operator; no wagering; not betting advice. 21+. Player prop lines and pick'em projections (player, stat type, line, odds where offered) from one source (DraftKings), in the same row shape as the multi-source API. Public data only, for informational and research purposes. Not a gambling operator; no wagering. Not betting advice. 21+. Odds data belongs to the respective bookmakers; we are not affiliated.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "9931c16a-6d6a-5017-8480-d60ed8e44ad0",
+          "name": "GET job results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/v1/jobs/{{jobId}}/results",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "jobs",
+                "{{jobId}}",
+                "results"
+              ]
+            },
+            "description": "Rows of a job that answered 202. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "847a4f96-a116-5387-b27b-3b1be3dd8f42",
+      "name": "3. With an OpenData API key: MCP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "The same source as an MCP server at `{{aiBaseUrl}}/s/draftkings-com/mcp` (stateless JSON-RPC 2.0) for Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2.",
+      "item": [
+        {
+          "id": "5dbe99b4-429b-5497-8a7a-1251e01a428a",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "mcp"
+              ]
+            },
+            "description": "The tools of this source, one per endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6b62ccb6-f1de-5b49-b514-9e50a61f66f3",
+          "name": "tools/call draftkings_com__odds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"draftkings_com__odds\",\n    \"arguments\": {\n      \"queries\": [\n        {\n          \"sport\": \"basketball\",\n          \"leagues\": [\n            \"42648\"\n          ]\n        }\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "mcp"
+              ]
+            },
+            "description": "Odds, events or leagues from one sportsbook"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "5edfb39e-6454-593b-b1b4-8fbff1363e1f",
+          "name": "tools/call draftkings_com__props",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"draftkings_com__props\",\n    \"arguments\": {\n      \"queries\": [\n        {\n          \"league\": \"NBA\"\n        }\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/draftkings-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "mcp"
+              ]
+            },
+            "description": "Player props from one source"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d1cf36a4-5cc6-5259-9e84-65b45e1b479a",
+      "name": "4. No account: pay per call over x402",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "No account and no key: each call is paid in USDC over x402 (US$0.001 per row). Postman cannot sign payments; to finish a paid call use an x402 client (for example the `x402` Python SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`.",
+      "item": [
+        {
+          "id": "1fa56be0-6b1f-5a9c-85a4-7e908c44b21d",
+          "name": "POST /v1/odds (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"sport\": \"basketball\",\n      \"leagues\": [\n        \"42648\"\n      ]\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/draftkings-com/v1/odds",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "odds"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "8a502349-4a14-5f1e-82de-0003395332a2",
+          "name": "POST /v1/props (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"league\": \"NBA\"\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/draftkings-com/v1/props",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "draftkings-com",
+                "v1",
+                "props"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05c1c37f-edaa-5cd4-95a8-d5c582f0742f",
+      "name": "5. Through RapidAPI",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Subscribe at https://rapidapi.com/opendata-best-sportsbook-odds-data/api/draftkings-odds-and-player-props-data-api, then put your RapidAPI key in `rapidApiKey`.",
+      "item": [
+        {
+          "id": "8c70c9f8-b92a-5646-bad9-2709f1aafb8a",
+          "name": "POST /v1/odds (RapidAPI)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-RapidAPI-Key",
+                "value": "{{rapidApiKey}}"
+              },
+              {
+                "key": "X-RapidAPI-Host",
+                "value": "draftkings-odds-and-player-props-data-api.p.rapidapi.com"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"sport\": \"basketball\",\n      \"leagues\": [\n        \"42648\"\n      ]\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://draftkings-odds-and-player-props-data-api.p.rapidapi.com/v1/odds",
+              "protocol": "https",
+              "host": [
+                "draftkings-odds-and-player-props-data-api",
+                "p",
+                "rapidapi",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "odds"
+              ]
+            },
+            "description": "Billed by RapidAPI under your RapidAPI plan."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subscribed on RapidAPI (set rapidApiKey)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f6140d09-fb36-51df-9ad6-9fb548082528",
+          "name": "POST /v1/props (RapidAPI)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-RapidAPI-Key",
+                "value": "{{rapidApiKey}}"
+              },
+              {
+                "key": "X-RapidAPI-Host",
+                "value": "draftkings-odds-and-player-props-data-api.p.rapidapi.com"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queries\": [\n    {\n      \"league\": \"NBA\"\n    }\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://draftkings-odds-and-player-props-data-api.p.rapidapi.com/v1/props",
+              "protocol": "https",
+              "host": [
+                "draftkings-odds-and-player-props-data-api",
+                "p",
+                "rapidapi",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "props"
+              ]
+            },
+            "description": "Billed by RapidAPI under your RapidAPI plan."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subscribed on RapidAPI (set rapidApiKey)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    },
+    {
+      "key": "opendataApiKey",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    },
+    {
+      "key": "rapidApiKey",
+      "value": ""
+    }
+  ]
+}

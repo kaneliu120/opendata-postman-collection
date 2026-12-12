@@ -53,6 +53,17 @@ Without a key, these requests return `401` with a `WWW-Authenticate: Bearer` cha
 
 Sent from Postman, these requests return `402 Payment Required` with the price quote in the `PAYMENT-REQUIRED` header and in the JSON body. Nothing is charged. Postman cannot sign x402 payments. To complete a paid call, use an x402 client such as the [`x402` Python SDK](https://pypi.org/project/x402/) or `@x402/fetch`, which signs the quote and resends it as `PAYMENT-SIGNATURE`. API keys are not accepted on these REST routes.
 
+## One collection per source
+
+Every source also has its own collection in [collections/](collections/README.md), one file per source. Each one has:
+
+1. **Free preview and spec**: sample rows and the OpenAPI document, no key.
+2. **REST with an OpenData API key**: `POST https://ai.opendata.best/s/<site>/v1/<endpoint>`.
+3. **MCP with an OpenData API key**: `https://ai.opendata.best/s/<site>/mcp`, one tool per endpoint.
+4. **Keyless x402** where the source is on x402, and **RapidAPI** where it is listed there.
+
+Its description links the source's other listings (RapidAPI, API.market, APIHub, Agensi). Import a file the same way as above, with its raw link from the [index](collections/README.md).
+
 ## Command line (Newman)
 
 ```bash
@@ -63,12 +74,14 @@ npx newman run opendata-best.postman_collection.json \
 
 ## Development
 
-The JSON files are generated. To change them, edit `scripts/build_collection.py` and run it:
+The JSON files are generated. To change them, edit `scripts/build_collection.py` and run it. The per-source collections come from `data/catalog.json`, which `scripts/export_catalog.py` exports from the gateway configuration:
 
 ```bash
+python3 scripts/export_catalog.py --channel-edge /path/to/channel-edge   # maintainers only
 python3 scripts/build_collection.py
 python3 scripts/smoke_check.py                              # live check without a key
 OPENDATA_API_KEY=odk_... python3 scripts/smoke_check.py     # live check with a key (spends a few cents)
+python3 scripts/smoke_check.py --sources                    # live check of every per-source collection, no key
 ```
 
 ## Links

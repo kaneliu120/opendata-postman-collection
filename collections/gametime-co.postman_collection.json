@@ -1,0 +1,830 @@
+{
+  "info": {
+    "_postman_id": "a4be9cd9-1029-5174-8ae7-adf4b5997833",
+    "name": "Gametime Events and Ticket Listings API",
+    "description": "Gametime events by artist, team, show or venue, and ticket listings with section, row, quantity and all-in prices (US and Canada), one row per event or listing.\n\nSource site: https://gametime.co\n\n## Endpoints\n\n- `search`: Search Gametime events by keyword\n- `listings`: Ticket listings for Gametime events\n- `events`: Gametime event details\n\n## Ways to call it\n\n- **Free preview**: `GET {{aiBaseUrl}}/s/gametime-co/v1/<endpoint>/preview`, no key.\n- **OpenData API key**: REST `POST {{aiBaseUrl}}/s/gametime-co/v1/<endpoint>` or MCP `{{aiBaseUrl}}/s/gametime-co/mcp`, US$0.005 per delivered row.\n- **No account (x402)**: `POST {{x402BaseUrl}}/s/gametime-co/v1/<endpoint>`, paid per call in USDC, US$0.003 per row.\n\n## Also listed on\n\n- Agensi OpenAPI: https://agensi.opendata.best/s/gametime-co/openapi.json\n\n## Quick start\n\n1. Send a request in folder 1. It is free and shows real rows.\n2. Get an OpenData API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey` (collection variable or the **OpenData Shop** environment).\n3. Send a request in folder 2. Each example asks for a few rows only.\n\nBilling is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.\n\nAll sources: https://github.com/kaneliu120/opendata-postman-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "1f294449-0612-57fa-b4ea-2932c52ceab0",
+      "name": "1. Free: preview and spec (no key)",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Look at real sample rows and the full input schema before you pay for anything.",
+      "item": [
+        {
+          "id": "04f224d6-fb3b-5664-85b4-caa64120207c",
+          "name": "Preview sample rows: listings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/listings/preview",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "listings",
+                "preview"
+              ]
+            },
+            "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "bfd11c6e-d5ec-5646-80fd-4a063b54f1a7",
+          "name": "Preview sample rows: search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/search/preview",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "search",
+                "preview"
+              ]
+            },
+            "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "c9801d6c-7061-5f69-8765-cef9ea04a988",
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "openapi.json"
+              ]
+            },
+            "description": "Every input of every endpoint, with types and descriptions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "da0d21ca-0e08-517f-8caa-379a4220a71a",
+      "name": "2. With an OpenData API key: REST",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "Billed per delivered row from your OpenData balance (US$0.005 per row). Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection. Zero-row, failed and timed-out calls are never charged.",
+      "item": [
+        {
+          "id": "3879a50e-7f9d-5f67-8d89-e09b22937895",
+          "name": "POST /v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keywords\": [\n    \"Hamilton\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/search",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Event rows for anything you would type into the Gametime search box: an artist, team, show or venue. includeParking keeps the separate parking events listed next to a show.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7bfe9145-3387-5234-a9ab-49b8a50687b2",
+          "name": "POST /v1/listings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    \"69b33b7c1a915c00525c479d\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/listings",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "listings"
+              ]
+            },
+            "description": "One row per ticket listing (section, row, quantity and all-in price) for each Gametime event id or event link. quantity keeps only listings that sell that many tickets together.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "36e5e5eb-31c8-5e7d-ba62-2948340e6fb8",
+          "name": "POST /v1/events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    \"69b33b7c1a915c00525c479d\"\n  ],\n  \"maxResults\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/events",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "events"
+              ]
+            },
+            "description": "One event row per Gametime event id or event link, with venue details and performers.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ac83b26b-4d58-54cd-a828-9307106e8fdd",
+          "name": "GET job results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/v1/jobs/{{jobId}}/results",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "jobs",
+                "{{jobId}}",
+                "results"
+              ]
+            },
+            "description": "Rows of a job that answered 202. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0d9b830c-1787-5a53-af42-2e5924f97f5d",
+      "name": "3. With an OpenData API key: MCP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "The same source as an MCP server at `{{aiBaseUrl}}/s/gametime-co/mcp` (stateless JSON-RPC 2.0) for Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2.",
+      "item": [
+        {
+          "id": "48a12011-fb15-5943-8299-341a7589937f",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "mcp"
+              ]
+            },
+            "description": "The tools of this source, one per endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "bcab987e-7416-5f8f-bd16-e67e61da592f",
+          "name": "tools/call gametime_co__search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"gametime_co__search\",\n    \"arguments\": {\n      \"keywords\": [\n        \"Hamilton\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "mcp"
+              ]
+            },
+            "description": "Search Gametime events by keyword"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a5b51ae7-c3bf-51c7-9eaa-9bb11273abe1",
+          "name": "tools/call gametime_co__listings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"gametime_co__listings\",\n    \"arguments\": {\n      \"events\": [\n        \"69b33b7c1a915c00525c479d\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "mcp"
+              ]
+            },
+            "description": "Ticket listings for Gametime events"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "798a1756-b6cd-517e-a582-b89d9b9536b8",
+          "name": "tools/call gametime_co__events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"gametime_co__events\",\n    \"arguments\": {\n      \"events\": [\n        \"69b33b7c1a915c00525c479d\"\n      ],\n      \"maxResults\": 1\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/gametime-co/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "mcp"
+              ]
+            },
+            "description": "Gametime event details"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fc7761fa-749e-5d89-984d-a10bcd1e7e05",
+      "name": "4. No account: pay per call over x402",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "No account and no key: each call is paid in USDC over x402 (US$0.003 per row). Postman cannot sign payments; to finish a paid call use an x402 client (for example the `x402` Python SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`.",
+      "item": [
+        {
+          "id": "903f5321-d4d6-5b41-bd97-75c781650ff6",
+          "name": "POST /v1/search (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keywords\": [\n    \"Hamilton\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/gametime-co/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a577d223-427f-5b62-af78-e2daeafd50f2",
+          "name": "POST /v1/listings (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    \"69b33b7c1a915c00525c479d\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/gametime-co/v1/listings",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "listings"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "357ffc98-b8ae-5500-b711-11a53bfb7936",
+          "name": "POST /v1/events (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    \"69b33b7c1a915c00525c479d\"\n  ],\n  \"maxResults\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/gametime-co/v1/events",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "gametime-co",
+                "v1",
+                "events"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    },
+    {
+      "key": "opendataApiKey",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,607 @@
+{
+  "info": {
+    "_postman_id": "44515653-7084-5516-a2e4-916e6c6f0ecd",
+    "name": "Target Products Prices Reviews and Stores API",
+    "description": "Target.com US product search, prices, availability, reviews, questions, store locations and weekly ad promotions, one row per entity.\n\nSource site: https://www.target.com\n\n## Endpoints\n\n- `products`: Search Target products or browse categories, brands and product details\n- `reviews`: Product reviews and customer questions for one or more Target items\n- `catalog`: Store locations, category taxonomy, autocomplete suggestions and weekly ad promotions\n\n## Ways to call it\n\n- **Free preview**: `GET {{aiBaseUrl}}/s/target-com/v1/<endpoint>/preview`, no key.\n- **OpenData API key**: REST `POST {{aiBaseUrl}}/s/target-com/v1/<endpoint>` or MCP `{{aiBaseUrl}}/s/target-com/mcp`, US$0.005 per delivered row.\n\n## Also listed on\n\n- Agensi OpenAPI: https://agensi.opendata.best/s/target-com/openapi.json\n\n## Quick start\n\n1. Send a request in folder 1. It is free and shows real rows.\n2. Get an OpenData API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey` (collection variable or the **OpenData Shop** environment).\n3. Send a request in folder 2. Each example asks for a few rows only.\n\nBilling is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.\n\nAll sources: https://github.com/kaneliu120/opendata-postman-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "91123110-ac52-56ce-bf0e-e5d1974017ab",
+      "name": "1. Free: preview and spec (no key)",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Look at real sample rows and the full input schema before you pay for anything.",
+      "item": [
+        {
+          "id": "e623c46f-ea35-57e9-af38-33b3dd25ebb4",
+          "name": "Preview sample rows: products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/v1/products/preview",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "v1",
+                "products",
+                "preview"
+              ]
+            },
+            "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "5564dc13-efff-5558-b930-2d5164e899a1",
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "openapi.json"
+              ]
+            },
+            "description": "Every input of every endpoint, with types and descriptions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2f0a5e64-e0d8-5f83-bc0c-57cfb89e0773",
+      "name": "2. With an OpenData API key: REST",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "Billed per delivered row from your OpenData balance (US$0.005 per row). Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection. Zero-row, failed and timed-out calls are never charged.",
+      "item": [
+        {
+          "id": "1d05239e-31ff-5191-b6d7-60b40440dcc6",
+          "name": "POST /v1/products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyword\": \"paper towels\",\n  \"enrichDetails\": false,\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/v1/products",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Product rows with prices, ratings and fulfillment by keyword, category, brand, TCIN or product URL. Auto mode picks the mode from the target you fill.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "912a55a9-49c2-5397-9322-dab5916a38a4",
+          "name": "POST /v1/reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tcin\": \"89110863\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/v1/reviews",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "v1",
+                "reviews"
+              ]
+            },
+            "description": "Full review rows with media links and verified-purchase flags, or customer question rows with brand answers, for a TCIN or product URL.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "0cc9f4ce-3de6-5449-8569-25bc4c6ad182",
+          "name": "POST /v1/catalog",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"storeLocations\",\n  \"zip\": \"52404\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/v1/catalog",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "v1",
+                "catalog"
+              ]
+            },
+            "description": "Catalog rows: physical stores near a ZIP, category children or trees, search suggestions, TargetStyle posts, Circle prices, 3D assets or weekly ad promotions for one store.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "c8a5d968-62a0-5a20-831f-4ec8d5eaf350",
+          "name": "GET job results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/v1/jobs/{{jobId}}/results",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "v1",
+                "jobs",
+                "{{jobId}}",
+                "results"
+              ]
+            },
+            "description": "Rows of a job that answered 202. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ed94b7ef-c52b-5b9d-93c0-90ae85f98b9e",
+      "name": "3. With an OpenData API key: MCP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "The same source as an MCP server at `{{aiBaseUrl}}/s/target-com/mcp` (stateless JSON-RPC 2.0) for Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2.",
+      "item": [
+        {
+          "id": "1342e226-4998-5832-ad3c-ac0edc291b50",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "mcp"
+              ]
+            },
+            "description": "The tools of this source, one per endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a32fc5a4-8536-56d0-b3ac-531809bcbf5c",
+          "name": "tools/call target_com__products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"target_com__products\",\n    \"arguments\": {\n      \"keyword\": \"paper towels\",\n      \"enrichDetails\": false,\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "mcp"
+              ]
+            },
+            "description": "Search Target products or browse categories, brands and product details"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "1654a518-5856-5a41-b009-75346712b1a0",
+          "name": "tools/call target_com__reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"target_com__reviews\",\n    \"arguments\": {\n      \"tcin\": \"89110863\",\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "mcp"
+              ]
+            },
+            "description": "Product reviews and customer questions for one or more Target items"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "98effe4e-3723-588d-adcc-4ac9048ffafd",
+          "name": "tools/call target_com__catalog",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"target_com__catalog\",\n    \"arguments\": {\n      \"mode\": \"storeLocations\",\n      \"zip\": \"52404\",\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/target-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "target-com",
+                "mcp"
+              ]
+            },
+            "description": "Store locations, category taxonomy, autocomplete suggestions and weekly ad promotions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    },
+    {
+      "key": "opendataApiKey",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ]
+}

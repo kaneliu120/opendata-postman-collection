@@ -1,0 +1,614 @@
+{
+  "info": {
+    "_postman_id": "045c42ad-5f48-5105-95c2-830f2e629746",
+    "name": "Uber Eats Restaurants Menus and Search API",
+    "description": "Uber Eats restaurant listings, full menus, item prices, ratings and delivery search results across global markets, one row per entity.\n\nSource site: https://www.ubereats.com\n\n## Endpoints\n\n- `search`: Restaurants by city, query, cuisine, brand or delivery address\n- `stores`: Store profile, menu item lookup or startUrls\n\n## Ways to call it\n\n- **Free preview**: `GET {{aiBaseUrl}}/s/ubereats-com/v1/<endpoint>/preview`, no key.\n- **OpenData API key**: REST `POST {{aiBaseUrl}}/s/ubereats-com/v1/<endpoint>` or MCP `{{aiBaseUrl}}/s/ubereats-com/mcp`, US$0.005 per delivered row.\n- **No account (x402)**: `POST {{x402BaseUrl}}/s/ubereats-com/v1/<endpoint>`, paid per call in USDC, US$0.003 per row.\n\n## Also listed on\n\n- API.market: https://api.market/store/opendata-best/ubereats-restaurants (MCP: `https://api.market/api/mcp/opendata-best/ubereats-restaurants`)\n- Agensi OpenAPI: https://agensi.opendata.best/s/ubereats-com/openapi.json\n\n## Quick start\n\n1. Send a request in folder 1. It is free and shows real rows.\n2. Get an OpenData API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection (new accounts can claim a US$1 free credit once) and paste it into `opendataApiKey` (collection variable or the **OpenData Shop** environment).\n3. Send a request in folder 2. Each example asks for a few rows only.\n\nBilling is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.\n\nEvery request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; nothing else changes.\n\nAll sources: https://github.com/kaneliu120/opendata-postman-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "17f20b23-4faf-5739-9362-66f4f8d70c3f",
+      "name": "1. Free: preview and spec (no key)",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Look at real sample rows and the full input schema before you pay for anything.",
+      "item": [
+        {
+          "id": "7e4c9637-8194-5f78-8685-4aa3a2f10328",
+          "name": "Preview sample rows: search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/v1/search/preview",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "search",
+                "preview"
+              ]
+            },
+            "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "68068388-fa72-5acc-bf31-56acaf5f4bb9",
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/openapi.json",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "openapi.json"
+              ]
+            },
+            "description": "Every input of every endpoint, with types and descriptions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "414cec36-d62e-5e71-963a-78b7b90fb6fa",
+      "name": "2. With an OpenData API key: REST",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "Billed per delivered row from your OpenData balance (US$0.005 per row). Get an API key at https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection; new accounts can claim a US$1 free credit once at https://shop.opendata.best/pages/account/balance?utm_source=postman&utm_medium=collection. Zero-row, failed and timed-out calls are never charged.",
+      "item": [
+        {
+          "id": "04e6b548-bb56-5eaf-9f35-92080cd1975e",
+          "name": "POST /v1/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"citySlug\": \"denver-co\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/v1/search",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Restaurant listings, cuisines and delivery search results across global Uber Eats markets.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7b6be126-3c2a-59b5-bb07-d5c9ed6d4514",
+          "name": "POST /v1/stores",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"startUrls\",\n  \"startUrls\": [\n    \"https://www.ubereats.com/city/denver-co\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/v1/stores",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "stores"
+              ]
+            },
+            "description": "Restaurant profile, menus, menu item details or review rows by store URL, UUID or startUrls.\n\nReturns rows (200), or a `jobId` (202) when the job is still running; the job's rows are then read with **GET job results**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});",
+                  "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f03e961f-e184-506b-8196-6334a3c4c1ab",
+          "name": "GET job results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/v1/jobs/{{jobId}}/results",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "jobs",
+                "{{jobId}}",
+                "results"
+              ]
+            },
+            "description": "Rows of a job that answered 202. Only rows never delivered before are billed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "472856c6-a396-5089-8552-999c638ef7e2",
+      "name": "3. With an OpenData API key: MCP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{opendataApiKey}}",
+            "type": "string"
+          }
+        ]
+      },
+      "description": "The same source as an MCP server at `{{aiBaseUrl}}/s/ubereats-com/mcp` (stateless JSON-RPC 2.0) for Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2.",
+      "item": [
+        {
+          "id": "0bc01280-e65b-5cdb-8b5e-8a121f4b4781",
+          "name": "tools/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "mcp"
+              ]
+            },
+            "description": "The tools of this source, one per endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6b2a5859-7db0-584c-b2b2-24a75b99f81e",
+          "name": "tools/call ubereats_com__search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"ubereats_com__search\",\n    \"arguments\": {\n      \"citySlug\": \"denver-co\",\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "mcp"
+              ]
+            },
+            "description": "Restaurants by city, query, cuisine, brand or delivery address"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "07da9168-4872-5054-a4bb-e5d3e21795b6",
+          "name": "tools/call ubereats_com__stores",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "MCP-Protocol-Version",
+                "value": "2025-06-18"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"ubereats_com__stores\",\n    \"arguments\": {\n      \"mode\": \"startUrls\",\n      \"startUrls\": [\n        \"https://www.ubereats.com/city/denver-co\"\n      ],\n      \"maxResults\": 3\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{aiBaseUrl}}/s/ubereats-com/mcp",
+              "host": [
+                "{{aiBaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "mcp"
+              ]
+            },
+            "description": "Store profile, menu item lookup or startUrls"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authorized (set opendataApiKey in the environment)', function () {",
+                  "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from https://shop.opendata.best/pages/account/ai?utm_source=postman&utm_medium=collection'); }",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "191df4e8-0088-5b66-9aa4-69ceb3b1ab43",
+      "name": "4. No account: pay per call over x402",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "No account and no key: each call is paid in USDC over x402 (US$0.003 per row). Postman cannot sign payments; to finish a paid call use an x402 client (for example the `x402` Python SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`.",
+      "item": [
+        {
+          "id": "904273d6-c1f6-569c-987e-5bc729770b4b",
+          "name": "POST /v1/search (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"citySlug\": \"denver-co\",\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/ubereats-com/v1/search",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "search"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "88b31ff1-44f0-5152-8de0-464041f879f2",
+          "name": "POST /v1/stores (x402 quote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-opendata-src",
+                "value": "postman",
+                "description": "Tells OpenData this request came from the Postman collection. Optional."
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"startUrls\",\n  \"startUrls\": [\n    \"https://www.ubereats.com/city/denver-co\"\n  ],\n  \"maxResults\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{x402BaseUrl}}/s/ubereats-com/v1/stores",
+              "host": [
+                "{{x402BaseUrl}}"
+              ],
+              "path": [
+                "s",
+                "ubereats-com",
+                "v1",
+                "stores"
+              ]
+            },
+            "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+                  "  pm.expect(pm.response.code).to.eql(402);",
+                  "  pm.expect(pm.response.json().charged).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "aiBaseUrl",
+      "value": "https://ai.opendata.best"
+    },
+    {
+      "key": "x402BaseUrl",
+      "value": "https://x402.opendata.best"
+    },
+    {
+      "key": "opendataApiKey",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ]
+}

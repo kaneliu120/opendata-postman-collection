@@ -237,7 +237,10 @@ def build() -> tuple[dict, dict]:
                 "4. In folder 1 open **tools/call run_extraction**, pick a vertical and send it. Each request asks for 3 rows. "
                 "Then send **get_account_usage** to see what it cost.\n\n"
                 "Every request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; "
-                "nothing else changes."
+                "nothing else changes.\n\n"
+                "## One collection per source\n\n"
+                "Every source also has its own collection with a free preview, REST and MCP with an API key, x402 and its "
+                "marketplace listings: https://github.com/kaneliu120/opendata-postman-collection/tree/main/collections"
             ),
             "schema": SCHEMA,
         },
@@ -261,11 +264,255 @@ def build() -> tuple[dict, dict]:
     return collection, environment
 
 
+CATALOG = ROOT / "data" / "catalog.json"
+SOURCES_DIR = ROOT / "collections"
+CATEGORY_NAMES = {"Data": "Data and public records", "Sports": "Sports and odds"}
+
+
+def _usd(micro: int) -> str:
+    return f"US${micro / 1_000_000:.4f}".rstrip("0").rstrip(".")
+
+
+def _price_range(prices: dict) -> str:
+    vals = sorted(set(prices.values()))
+    if not vals:
+        return ""
+    return _usd(vals[0]) if len(vals) == 1 else f"{_usd(vals[0])} to {_usd(vals[-1])}"
+
+
+def _body(example: dict) -> dict:
+    return {"mode": "raw", "raw": json.dumps(example, indent=2, ensure_ascii=False), "options": {"raw": {"language": "json"}}}
+
+
+def _source_name(src: dict) -> str:
+    title = src["title"].strip()
+    return title if title.lower().endswith("api") else title + " API"
+
+
+KEY_REST_TESTS = [
+    "pm.test('Authorized (set opendataApiKey)', function () {",
+    "  if (pm.response.code === 401) { console.warn('401: set opendataApiKey to an odk_... key from " + SHOP_KEY_URL + "'); }",
+    "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+    "});",
+    "try { const j = pm.response.json().jobId; if (j) { pm.collectionVariables.set('jobId', j); } } catch (e) {}",
+]
+X402_TESTS = [
+    "pm.test('Unpaid call returns the x402 quote (402, nothing charged)', function () {",
+    "  pm.expect(pm.response.code).to.eql(402);",
+    "  pm.expect(pm.response.json().charged).to.eql(false);",
+    "});",
+]
+RAPID_TESTS = [
+    "pm.test('Subscribed on RapidAPI (set rapidApiKey)', function () {",
+    "  pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+    "});",
+]
+
+
+def build_source(src: dict) -> dict:
+    slug, eps = src["slug"], src["endpoints"]
+    sid = lambda name: _id(f"src {slug} {name}")  # noqa: E731
+    ch = src["channels"]
+    folders = []
+
+    free = []
+    for ep in src["previewEndpoints"]:
+        free.append({
+            "id": sid(f"preview {ep}"), "name": f"Preview sample rows: {ep}",
+            "request": {"method": "GET", "header": [SRC_HEADER], "auth": {"type": "noauth"},
+                        "url": _url("aiBaseUrl", f"/s/{slug}/v1/{ep}/preview"),
+                        "description": "Free fixed sample rows of this endpoint with the account price. No key, nothing charged."},
+            "event": _test(["pm.test('200 OK', function () { pm.response.to.have.status(200); });"]),
+        })
+    free.append({
+        "id": sid("openapi"), "name": "OpenAPI document",
+        "request": {"method": "GET", "header": [SRC_HEADER], "auth": {"type": "noauth"},
+                    "url": _url("aiBaseUrl", f"/s/{slug}/openapi.json"),
+                    "description": "Every input of every endpoint, with types and descriptions."},
+        "event": _test(["pm.test('200 OK', function () { pm.response.to.have.status(200); });"]),
+    })
+    folders.append({"id": sid("folder free"), "name": "1. Free: preview and spec (no key)", "auth": {"type": "noauth"},
+                    "description": "Look at real sample rows and the full input schema before you pay for anything.", "item": free})
+
+    key_auth = {"type": "bearer", "bearer": [{"key": "token", "value": "{{opendataApiKey}}", "type": "string"}]}
+    rest = []
+    for ep, e in eps.items():
+        rest.append({
+            "id": sid(f"rest {ep}"), "name": f"POST /v1/{ep}",
+            "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, SRC_HEADER],
+                        "body": _body(e["example"]), "url": _url("aiBaseUrl", f"/s/{slug}/v1/{ep}"),
+                        "description": (e["description"] or e["summary"]) + "\n\nReturns rows (200), or a `jobId` (202) "
+                        "when the job is still running; the job's rows are then read with **GET job results**."},
+            "event": _test(KEY_REST_TESTS),
+        })
+    rest.append({
+        "id": sid("rest results"), "name": "GET job results",
+        "request": {"method": "GET", "header": [SRC_HEADER], "url": _url("aiBaseUrl", f"/s/{slug}/v1/jobs/{{{{jobId}}}}/results"),
+                    "description": "Rows of a job that answered 202. Only rows never delivered before are billed."},
+        "event": _test(["pm.test('200 OK', function () { pm.response.to.have.status(200); });"]),
+    })
+    price = _price_range(src["aiUnitPriceMicrousd"])
+    folders.append({
+        "id": sid("folder key rest"), "name": "2. With an OpenData API key: REST", "auth": key_auth,
+        "description": (f"Billed per delivered row from your OpenData balance{f' ({price} per row)' if price else ''}. "
+                        f"Get an API key at {SHOP_KEY_URL}; new accounts can claim a US$1 free credit once at {SHOP_BALANCE_URL}. "
+                        "Zero-row, failed and timed-out calls are never charged."),
+        "item": rest,
+    })
+
+    mcp_path = f"/s/{slug}/mcp"
+    mcp = [rpc_item("tools/list", "aiBaseUrl", mcp_path, "tools/list", {}, desc="The tools of this source, one per endpoint.",
+                    tests=NEEDS_KEY, auth=True)]
+    for ep, e in eps.items():
+        tool = f"{slug.replace('-', '_')}__{ep.replace('-', '_')}"
+        mcp.append(rpc_item(f"tools/call {tool}", "aiBaseUrl", mcp_path, "tools/call", {"name": tool, "arguments": e["example"]},
+                            desc=e["summary"] or e["description"], tests=NEEDS_KEY, auth=True))
+    for it in mcp:
+        it["id"] = sid("mcp " + it["name"])
+    folders.append({
+        "id": sid("folder key mcp"), "name": "3. With an OpenData API key: MCP", "auth": key_auth,
+        "description": (f"The same source as an MCP server at `{{{{aiBaseUrl}}}}{mcp_path}` (stateless JSON-RPC 2.0) for "
+                        "Claude, Cursor and other MCP clients. Same key and per-row billing as folder 2."),
+        "item": mcp,
+    })
+
+    nxt = 4
+    if "x402" in ch:
+        xp = _price_range(ch["x402"]["unitPriceMicrousd"])
+        items = [{
+            "id": sid(f"x402 {ep}"), "name": f"POST /v1/{ep} (x402 quote)",
+            "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, SRC_HEADER],
+                        "auth": {"type": "noauth"}, "body": _body(e["example"]), "url": _url("x402BaseUrl", f"/s/{slug}/v1/{ep}"),
+                        "description": "Sent without payment it returns HTTP 402 with the price quote, and nothing is charged."},
+            "event": _test(X402_TESTS),
+        } for ep, e in ch["x402"]["endpoints"].items()]
+        folders.append({
+            "id": sid("folder x402"), "name": f"{nxt}. No account: pay per call over x402", "auth": {"type": "noauth"},
+            "description": (f"No account and no key: each call is paid in USDC over x402{f' ({xp} per row)' if xp else ''}. "
+                            "Postman cannot sign payments; to finish a paid call use an x402 client (for example the `x402` Python "
+                            "SDK or `@x402/fetch`) that signs the quote and resends it as `PAYMENT-SIGNATURE`."),
+            "item": items,
+        })
+        nxt += 1
+    if "rapidapi" in ch:
+        r = ch["rapidapi"]
+        items = [{
+            "id": sid(f"rapid {ep}"), "name": f"POST /v1/{ep} (RapidAPI)",
+            "request": {"method": "POST", "auth": {"type": "noauth"},
+                        "header": [{"key": "Content-Type", "value": "application/json"},
+                                   {"key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}"},
+                                   {"key": "X-RapidAPI-Host", "value": r["host"]}, SRC_HEADER],
+                        "body": _body(e["example"]),
+                        "url": {"raw": f"https://{r['host']}/v1/{ep}", "protocol": "https", "host": r["host"].split("."),
+                                "path": ["v1", ep]},
+                        "description": "Billed by RapidAPI under your RapidAPI plan."},
+            "event": _test(RAPID_TESTS),
+        } for ep, e in r["endpoints"].items()]
+        folders.append({
+            "id": sid("folder rapid"), "name": f"{nxt}. Through RapidAPI", "auth": {"type": "noauth"},
+            "description": f"Subscribe at {r['listingUrl']}, then put your RapidAPI key in `rapidApiKey`.",
+            "item": items,
+        })
+        nxt += 1
+
+    ways = [
+        f"- **Free preview**: `GET {{{{aiBaseUrl}}}}/s/{slug}/v1/<endpoint>/preview`, no key.",
+        f"- **OpenData API key**: REST `POST {{{{aiBaseUrl}}}}/s/{slug}/v1/<endpoint>` or MCP `{{{{aiBaseUrl}}}}/s/{slug}/mcp`"
+        + (f", {price} per delivered row." if price else "."),
+    ]
+    if "x402" in ch:
+        xp = _price_range(ch["x402"]["unitPriceMicrousd"])
+        ways.append(f"- **No account (x402)**: `POST {{{{x402BaseUrl}}}}/s/{slug}/v1/<endpoint>`, paid per call in USDC"
+                    + (f", {xp} per row." if xp else "."))
+    listings = []
+    if "rapidapi" in ch:
+        listings.append(f"- RapidAPI: {ch['rapidapi']['listingUrl']}")
+    if "apimarket" in ch:
+        listings.append(f"- API.market: {ch['apimarket']['listingUrl']} (MCP: `{ch['apimarket']['mcpUrl']}`)")
+    if "apihub" in ch:
+        listings.append(f"- APIHub gateway OpenAPI: {ch['apihub']['openapiUrl']}")
+    if "agensi" in ch:
+        listings.append(f"- Agensi OpenAPI: {ch['agensi']['openapiUrl']}")
+    ep_lines = [f"- `{ep}`: {e['summary'] or e['description']}" for ep, e in eps.items()]
+    desc = "\n".join(
+        [src["shortDescription"], ""]
+        + ([f"Source site: {src['website']}", ""] if src["website"] else [])
+        + ["## Endpoints", ""] + ep_lines
+        + ["", "## Ways to call it", ""] + ways
+        + (["", "## Also listed on", ""] + listings if listings else [])
+        + ["", "## Quick start", "",
+           "1. Send a request in folder 1. It is free and shows real rows.",
+           f"2. Get an OpenData API key at {SHOP_KEY_URL} (new accounts can claim a US$1 free credit once) and paste it into "
+           "`opendataApiKey` (collection variable or the **OpenData Shop** environment).",
+           "3. Send a request in folder 2. Each example asks for a few rows only.",
+           "",
+           "Billing is per delivered row (one row = one entity). Zero-row, failed and timed-out calls are never charged.",
+           "",
+           "Every request sends `x-opendata-src: postman` so we can see that you came from Postman. You can delete the header; "
+           "nothing else changes.",
+           "",
+           "All sources: https://github.com/kaneliu120/opendata-postman-collection"]
+    )
+    variables = [
+        {"key": "aiBaseUrl", "value": "https://ai.opendata.best"},
+        {"key": "x402BaseUrl", "value": "https://x402.opendata.best"},
+        {"key": "opendataApiKey", "value": ""},
+        {"key": "jobId", "value": ""},
+    ]
+    if "rapidapi" in ch:
+        variables.append({"key": "rapidApiKey", "value": ""})
+    return {
+        "info": {"_postman_id": sid("collection"), "name": _source_name(src), "description": desc, "schema": SCHEMA},
+        "item": folders,
+        "variable": variables,
+    }
+
+
+def build_sources() -> list[tuple[dict, dict]]:
+    if not CATALOG.is_file():
+        return []
+    cat = json.loads(CATALOG.read_text(encoding="utf-8"))
+    return [(src, build_source(src)) for src in cat["sources"]]
+
+
+def write_index(built: list[tuple[dict, dict]]) -> None:
+    raw = "https://raw.githubusercontent.com/kaneliu120/opendata-postman-collection/main/collections/"
+    lines = [
+        "# One Postman collection per source",
+        "",
+        "Each file is a complete Postman collection for one source: a free preview, REST and MCP with an OpenData API key, "
+        "keyless x402 where available, and RapidAPI where the source is listed there. Import a file, or paste its raw link into "
+        "Postman's Import dialog. Generated by `scripts/build_collection.py` from `data/catalog.json`.",
+        "",
+        "| Category | Source | Endpoints | Channels | Collection |",
+        "|---|---|---|---|---|",
+    ]
+    for src, coll in sorted(built, key=lambda t: (CATEGORY_NAMES.get(t[0]["category"], t[0]["category"]), t[1]["info"]["name"].lower())):
+        chans = ["key REST", "key MCP"] + [c for c in ("x402", "rapidapi", "apimarket", "apihub", "agensi") if c in src["channels"]]
+        lines.append(
+            f"| {CATEGORY_NAMES.get(src['category'], src['category'])} | {coll['info']['name']} | "
+            f"{', '.join('`' + e + '`' for e in src['endpoints'])} | {', '.join(chans)} | "
+            f"[{src['slug']}.postman_collection.json]({raw}{src['slug']}.postman_collection.json) |"
+        )
+    (SOURCES_DIR / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     collection, environment = build()
     (ROOT / "opendata-best.postman_collection.json").write_text(json.dumps(collection, indent=2, ensure_ascii=False) + "\n")
     (ROOT / "opendata-best.postman_environment.json").write_text(json.dumps(environment, indent=2) + "\n")
-    print("wrote collection and environment")
+    built = build_sources()
+    if built:
+        SOURCES_DIR.mkdir(exist_ok=True)
+        keep = {f"{src['slug']}.postman_collection.json" for src, _ in built}
+        for old in SOURCES_DIR.glob("*.postman_collection.json"):
+            if old.name not in keep:
+                old.unlink()
+        for src, coll in built:
+            (SOURCES_DIR / f"{src['slug']}.postman_collection.json").write_text(
+                json.dumps(coll, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_index(built)
+    print(f"wrote collection, environment and {len(built)} per-source collections")
 
 
 if __name__ == "__main__":
