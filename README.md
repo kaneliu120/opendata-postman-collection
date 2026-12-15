@@ -4,7 +4,7 @@
 
 **All Actors and Workers on every channel:** [docs/ACTORS_AND_CHANNELS.md](docs/ACTORS_AND_CHANNELS.md) · [Apify Store](https://apify.com/lentic_clockss) · [API.market store](https://api.market/store/opendata-best) · [Actor wiki directory](https://kaneliu120.github.io/wiki/apify-actors/)
 
-A Postman Collection (v2.1) for the [OpenData Shop](https://ai.opendata.best) web data API. It covers real-time structured public web data in 11 verticals: local businesses, jobs, eCommerce, real estate, travel, events and tickets, reviews, social and community, mobile apps, B2B suppliers, and food delivery.
+A Postman Collection (v2.1) for the [OpenData Shop](https://ai.opendata.best) web data API. The API serves real-time structured public web data from 200+ sources in many categories; the live list is at <https://ai.opendata.best/packs>. This collection has ready requests for 11 of them: local businesses, jobs, eCommerce, real estate, travel, events and tickets, reviews, social and community, mobile apps, B2B suppliers, and food delivery.
 
 There are three ways in, and the collection has a folder for each:
 
