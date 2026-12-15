@@ -148,7 +148,7 @@ def build() -> tuple[dict, dict]:
                      desc="Free. Endpoints, input schema, example call, per-row price and max rows for one site.", tests=NEEDS_KEY, auth=True),
             {
                 "id": _id("folder run_extraction"),
-                "name": "tools/call run_extraction (11 verticals)",
+                "name": "tools/call run_extraction (11 example verticals)",
                 "description": "Paid per delivered row. Each request runs one small job (maxResults 3) and stores its jobId for get_job_results.",
                 "item": [
                     rpc_item(f"{vert}: {slug} {ep}", "aiBaseUrl", "/mcp", "tools/call",

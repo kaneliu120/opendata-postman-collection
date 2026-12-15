@@ -263,7 +263,7 @@
         },
         {
           "id": "8db13157-348c-5646-8b12-182923d8aaf3",
-          "name": "tools/call run_extraction (11 verticals)",
+          "name": "tools/call run_extraction (11 example verticals)",
           "description": "Paid per delivered row. Each request runs one small job (maxResults 3) and stores its jobId for get_job_results.",
           "item": [
             {

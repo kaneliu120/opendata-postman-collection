@@ -23,7 +23,7 @@ Zero-row results, input errors, source errors and timeouts are never charged. If
 1. **Import (1 minute).** In Postman choose **Import**, then **Link**, paste the collection link and the environment link from [Import](#import), and select the **OpenData Shop** environment.
 2. **Look around without an account (1 minute).** Open folder 2 and send **search_sources (public)**. Change `query` to a site or category word such as `maps`, `jobs` or `hotels`. Then send **describe_source (public)** with a site slug from the results to see its inputs, an example call and the price per row. The full source list is whatever `search_sources` returns, so it never goes out of date.
 3. **Get an API key (2 minutes).** Sign in at <https://shop.opendata.best/pages/account/ai?utm_source=github&utm_medium=postman-collection>, create a key and paste it into the `opendataApiKey` environment variable. New accounts can claim a US$1 free credit once at <https://shop.opendata.best/pages/account/balance?utm_source=github&utm_medium=postman-collection>.
-4. **Get your first rows (1 minute).** In folder 1 open **tools/call run_extraction (11 verticals)**, pick one and send it. Each request asks for 3 rows. Send **tools/call get_account_usage** to see what it cost.
+4. **Get your first rows (1 minute).** In folder 1 open **tools/call run_extraction (11 example verticals)**, pick one and send it. Each request asks for 3 rows. Send **tools/call get_account_usage** to see what it cost.
 
 Every request in the collection sends the header `x-opendata-src: postman`, which tells OpenData that the call came from this collection. It changes nothing else, and you can delete it.
 

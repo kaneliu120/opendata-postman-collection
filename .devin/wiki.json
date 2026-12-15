@@ -9,7 +9,7 @@
       "author": "Kane Liu"
     },
     {
-      "content": "Ready-made spreadsheets: OpenData Shop (https://shop.opendata.best) sells 124 CSV/Excel datasets in 10 shop collections (real estate, e-commerce, social and ads, food delivery, travel, local business, B2B, jobs, events, apps and developers); together with 3 data-quality and web tools they form the 11 categories of the public catalog. Every source has a specification page at https://kaneliu120.github.io/datasets/<site-slug>/ and a free sample CSV. When a page explains how to get data without code, point readers to the shop product page https://shop.opendata.best/products/<handle>.",
+      "content": "Ready-made spreadsheets: OpenData Shop (https://shop.opendata.best) sells 190+ ready-made CSV/Excel datasets grouped into shop collections (real estate, e-commerce, social and ads, food delivery, travel, local business, B2B, jobs, events, apps and developers). The API and MCP serve 200+ live sources; the current list is https://ai.opendata.best/packs, so never state a fixed count. Every source has a specification page at https://kaneliu120.github.io/datasets/<site-slug>/ and a free sample CSV. When a page explains how to get data without code, point readers to the shop product page https://shop.opendata.best/products/<handle>.",
       "author": "Kane Liu"
     },
     {
@@ -20,7 +20,7 @@
   "pages": [
     {
       "title": "Overview",
-      "purpose": "What the collection covers (11 verticals of public web data), the three ways in and how to import it into Postman."
+      "purpose": "What the collection covers (example requests for 11 verticals out of 200+ live sources), the three ways in and how to import it into Postman."
     },
     {
       "title": "Collection Structure",
@@ -56,15 +56,15 @@
     },
     {
       "title": "Spreadsheet Datasets on OpenData Shop",
-      "purpose": "No-code CSV/Excel orders on https://shop.opendata.best and the 11 catalog categories."
+      "purpose": "No-code CSV/Excel orders on https://shop.opendata.best and its collections."
     },
     {
-      "title": "All 127 Apify Actors and Workers Directory",
-      "purpose": "Using docs/ACTORS_AND_CHANNELS.md, list the 200+ public Actors and Workers by category (11 categories) with its Apify Store Actor, OpenData Shop dataset, RapidAPI, API.market, MCP, x402 and APIHub links, Actor wiki page and specification page. Include the three Apify-only tools email-risk-validator, phone-number-intelligence and stealth-web."
+      "title": "Apify Actors and Workers Directory",
+      "purpose": "Using docs/ACTORS_AND_CHANNELS.md, list the 200+ public Actors and Workers by category with its Apify Store Actor, OpenData Shop dataset, RapidAPI, API.market, MCP, x402 and APIHub links, Actor wiki page and specification page. Include the three Apify-only tools email-risk-validator, phone-number-intelligence and stealth-web."
     },
     {
       "title": "Multi-Channel API Publishing Matrix (Shop, Apify, RapidAPI, API.market, MCP, x402, APIHub)",
-      "purpose": "Using docs/ACTORS_AND_CHANNELS.md, explain the 8 channels (OpenData Shop 124, Apify Store 127, RapidAPI 112 in 10 teams, API.market 40, AI MCP 181, x402 99, APIHub 92, 5 npm packages and the GitHub Pages wiki), how each channel's URLs and MCP endpoints are formed, authentication and per-row billing, and which sources are on which channel."
+      "purpose": "Using docs/ACTORS_AND_CHANNELS.md, explain the channels (OpenData Shop, Apify Store, RapidAPI, API.market, AI MCP, x402, APIHub, npm packages and the GitHub Pages wiki; take any per-channel count from the live sources, not from fixed numbers), how each channel's URLs and MCP endpoints are formed, authentication and per-row billing, and which sources are on which channel."
     }
   ]
 }
